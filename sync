@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Install the tracked guides and skills as physical files on the Linux VPS."""
+
+import fcntl
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+GUIDES = ("CODE_STANDARDS.md", "EFFECT.md", "SECURITY.md", "UI_PATTERNS.md", "VERIFICATION.md")
+
+
+def same(source, target):
+    if target.is_symlink() or not target.exists():
+        return False
+    if source.is_file():
+        return (target.is_file() and source.read_bytes() == target.read_bytes()
+                and (source.stat().st_mode ^ target.stat().st_mode) & 0o111 == 0)
+    if not target.is_dir():
+        return False
+    return (set(os.listdir(source)) == set(os.listdir(target))
+            and all(same(child, target / child.name) for child in source.iterdir()))
+
+
+def install():
+    home = Path.home()
+    if sys.platform != "linux" or ROOT != home / ".agents":
+        sys.exit("Run this from the ~/.agents checkout on the Linux VPS.")
+    state = home / ".local/state/agents-sync"
+    state.mkdir(parents=True, exist_ok=True, mode=0o700)
+    lock = (state / "lock").open("a")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+
+    manifest = state / "skills.json"
+    previous = set(json.loads(manifest.read_text())) if manifest.exists() else set()
+    tracked = subprocess.check_output(["git", "-C", ROOT, "ls-files", "-z", "--", "skills"]).decode().split("\0")
+    skills = {}
+    for rel in filter(None, tracked):
+        path = ROOT / rel
+        if path.name == "SKILL.md":
+            name = path.parent.name
+            if name in skills:
+                sys.exit(f"Duplicate skill name: {name}")
+            skills[name] = path.parent
+    if not skills or any(not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", s) for s in previous | skills.keys()):
+        sys.exit("Invalid or empty skill inventory.")
+    for name in (".claude", ".codex"):
+        for directory in (home / name, home / name / "skills"):
+            if directory.is_symlink():
+                sys.exit(f"Expected a physical directory: {directory}")
+            directory.mkdir(exist_ok=True)
+
+    backup = None
+    changed = 0
+    with tempfile.TemporaryDirectory(dir=state) as temp:
+        stage = Path(temp)
+        for rel in filter(None, tracked):
+            source = ROOT / rel
+            if source.is_symlink():
+                if any(parent in skills.values() for parent in source.parents):
+                    sys.exit(f"Unexpected symlink inside skill: {rel}")
+                continue
+            parent = next((p for p in source.parents if p in skills.values()), None)
+            if parent:
+                dest = stage / "skills" / parent.name / source.relative_to(parent)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, dest)
+        for agent, entry in ((".codex", "AGENTS.md"), (".claude", "CLAUDE.md")):
+            rendered = stage / entry
+            rendered.write_text((ROOT / "vps.md").read_text().rstrip() + "\n\n"
+                                + (ROOT / "AGENTS.md").read_text().replace("~/.agents/", f"~/{agent}/"))
+            files = {entry: rendered, **{g: ROOT / g for g in GUIDES}}
+            files.update({f"skills/{s}": stage / "skills" / s for s in skills})
+            files.update({f"skills/{s}": None for s in previous - skills.keys()})
+            for rel, source in files.items():
+                target = home / agent / rel
+                exists = os.path.lexists(target)
+                if (source is None and not exists) or (source and same(source, target)):
+                    continue
+                replacement = stage / "replacement"
+                if source:
+                    if source.is_dir():
+                        shutil.copytree(source, replacement)
+                    else:
+                        shutil.copy2(source, replacement)
+                saved = None
+                if exists:
+                    if backup is None:
+                        backup = Path(tempfile.mkdtemp(prefix="previous-", dir=state))
+                    saved = backup / agent / rel
+                    saved.parent.mkdir(parents=True, exist_ok=True)
+                    target.rename(saved)
+                if source:
+                    try:
+                        replacement.rename(target)
+                    except OSError:
+                        if saved:
+                            saved.rename(target)
+                        raise
+                changed += 1
+        pending = stage / "manifest"
+        pending.write_text(json.dumps(sorted(skills)) + "\n")
+        if not same(pending, manifest):
+            pending.replace(manifest)
+    print(f"{len(skills)} skills per agent, {changed} entries changed.")
+    if backup:
+        print(f"Previous entries saved in {backup}")
+
+
+if __name__ == "__main__":
+    install()
