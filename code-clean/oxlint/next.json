@@ -1,0 +1,9 @@
+{
+  "extends": ["./web.json"],
+  "plugins": ["typescript", "oxc", "import", "react", "jsx-a11y", "nextjs"],
+  "rules": {
+    "nextjs/no-async-client-component": "error",
+    "nextjs/no-sync-scripts": "error",
+    "nextjs/no-img-element": "warn"
+  }
+}

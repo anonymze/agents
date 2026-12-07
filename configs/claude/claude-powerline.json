@@ -1,0 +1,28 @@
+{
+  "theme": "rose-pine",
+  "display": {
+    "style": "minimal",
+    "charset": "unicode",
+    "lines": [
+      {
+        "segments": {
+          "directory": {
+            "enabled": true,
+            "style": "fish"
+          },
+          "model": {
+            "enabled": true
+          },
+          "block": {
+            "enabled": true,
+            "displayStyle": "blocks"
+          },
+          "context": {
+            "enabled": true,
+            "displayStyle": "filled"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "extends": ["./base.json"],
+  "plugins": ["typescript", "oxc", "import", "react"],
+  "jsPlugins": [
+    {
+      "name": "react-doctor",
+      "specifier": "oxlint-plugin-react-doctor"
+    }
+  ],
+  "settings": {
+    "react-doctor": {
+      "capabilities": ["react"]
+    }
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/jsx-key": "error",
+    "react/jsx-no-duplicate-props": "error",
+    "react/no-direct-mutation-state": "error",
+    "react/react-in-jsx-scope": "off",
+    "react/only-export-components": "off",
+    "react-doctor/effect-needs-cleanup": "error",
+    "react-doctor/no-derived-state": "warn",
+    "react-doctor/no-nested-component-definition": "warn",
+    "react/error-boundaries": "off",
+    "react/globals": "off",
+    "react/immutability": "off",
+    "react/incompatible-library": "off",
+    "react/preserve-manual-memoization": "off",
+    "react/purity": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "react/set-state-in-render": "off",
+    "react/static-components": "off",
+    "react/use-memo": "off"
+  }
+}

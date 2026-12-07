@@ -1,0 +1,9 @@
+{
+  "extends": ["./web.json", "./tanstack-router.json"],
+  "settings": { "react-doctor": { "capabilities": ["react", "tanstack-start", "ssr"] } },
+  "rules": {
+    "react-doctor/tanstack-start-server-fn-method-order": "error",
+    "react-doctor/tanstack-start-server-fn-validate-input": "warn",
+    "react-doctor/tanstack-start-redirect-in-try-catch": "warn"
+  }
+}

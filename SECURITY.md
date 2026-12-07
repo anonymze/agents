@@ -1,0 +1,5 @@
+# Security
+
+- When changing access to data or actions, verify authorization where the operation runs. Check both an allowed caller and a caller who should be denied.
+- When handling credentials, use the project's secret store and redact values from logs, examples and reports.
+- For a cryptography inventory or a post-quantum migration review, use skill `post-quantum-audit`.

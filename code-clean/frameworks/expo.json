@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./.config/code-clean/oxlint/expo.json"],
+  "options": {
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/.next/**",
+    "**/.expo/**",
+    "**/.output/**",
+    "**/.tanstack/**",
+    "**/.turbo/**",
+    "**/routeTree.gen.ts",
+    "**/next-env.d.ts",
+    "**/expo-env.d.ts"
+  ]
+}

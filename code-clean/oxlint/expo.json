@@ -1,0 +1,14 @@
+{
+  "extends": ["./react.json", "./tailwind.json"],
+  "settings": { "react-doctor": { "capabilities": ["react", "react-native", "expo"] } },
+  "globals": { "__DEV__": "readonly" },
+  "rules": {
+    "shadcn/no-inline-styles": "off",
+    "shadcn/require-static-classes": ["error", { "componentImports": ["^react-native$", "^react-native-reanimated$"] }],
+    "react-doctor/rn-no-raw-text": "error",
+    "react-doctor/rn-no-falsy-and-render": "error",
+    "react-doctor/rn-no-image-children": "error",
+    "react-doctor/rn-no-deep-imports": "error",
+    "react-doctor/expo-no-non-inlined-env": "error"
+  }
+}

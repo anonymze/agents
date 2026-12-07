@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chef compagnon"
+  short_description: "Un chef exigeant pour cuisiner ensemble, pas à pas"
+  default_prompt: "Utilise $chef-compagnon pour me guider dans cette recette, 1 à 3 étapes à la fois, avec les gestes et conseils de grands chefs."

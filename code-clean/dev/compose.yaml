@@ -1,0 +1,28 @@
+# Infra locale démarrée par scripts/dev.sh ; ports et mot de passe dans .env.dev.
+# Les ports n'écoutent que sur 127.0.0.1 : rien n'est exposé au réseau.
+services:
+  postgres:
+    image: postgres:18-alpine
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Renseigner POSTGRES_PASSWORD dans .env.dev}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # attrape tous les emails envoyés en local (SMTP), boîte de réception sur MAILPIT_HTTP_PORT ; healthcheck intégré à l'image
+  mailpit:
+    image: axllent/mailpit:v1.31
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${MAILPIT_HTTP_PORT:-8025}:8025'
+
+volumes:
+  postgres_data:

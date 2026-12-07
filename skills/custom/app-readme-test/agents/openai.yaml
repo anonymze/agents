@@ -1,0 +1,5 @@
+interface:
+  display_name: "App README test"
+  short_description: "Write an app's README for agents: the app, its repo, how to run and test it"
+policy:
+  allow_implicit_invocation: true

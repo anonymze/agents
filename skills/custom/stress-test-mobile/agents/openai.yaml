@@ -1,0 +1,5 @@
+interface:
+  display_name: "Stress test mobile"
+  short_description: "Try to break a mobile app on iOS and Android: spam, auth attacks, interruptions, hostile input"
+policy:
+  allow_implicit_invocation: false

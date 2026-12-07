@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "dev:tmux": "bash scripts/dev.sh start",
+    "dev:all": "bash scripts/dev.sh start --no-attach",
+    "dev:stop": "bash scripts/dev.sh stop",
+    "dev:restart": "bash scripts/dev.sh restart",
+    "dev:logs": "bash scripts/dev.sh logs",
+    "dev:status": "bash scripts/dev.sh status"
+  }
+}
