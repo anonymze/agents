@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Install the tracked guides and skills as physical files on the Linux VPS."""
+"""Link the tracked configuration on macOS and install physical copies on the Linux VPS."""
 
 import fcntl
 import json
 import os
 import re
 import shutil
-import stat
 import subprocess
 import sys
 import tempfile
@@ -30,8 +29,9 @@ def same(source, target):
 
 def install():
     home = Path.home()
-    if sys.platform != "linux" or ROOT != home / ".agents":
-        sys.exit("Run this from the ~/.agents checkout on the Linux VPS.")
+    if ROOT != home / ".agents" or sys.platform not in ("darwin", "linux"):
+        sys.exit("Run this from the ~/.agents checkout on macOS or Linux.")
+    use_links = sys.platform == "darwin"
     state = home / ".local/state/agents-sync"
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     lock = (state / "lock").open("a")
@@ -60,7 +60,7 @@ def install():
     changed = 0
     with tempfile.TemporaryDirectory(dir=state) as temp:
         stage = Path(temp)
-        for rel in filter(None, tracked):
+        for rel in (() if use_links else filter(None, tracked)):
             source = ROOT / rel
             if source.is_symlink():
                 if any(parent in skills.values() for parent in source.parents):
@@ -72,20 +72,30 @@ def install():
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, dest)
         for agent, entry in ((".codex", "AGENTS.md"), (".claude", "CLAUDE.md")):
-            rendered = stage / entry
-            rendered.write_text((ROOT / "vps.md").read_text().rstrip() + "\n\n"
-                                + (ROOT / "AGENTS.md").read_text().replace("~/.agents/", f"~/{agent}/"))
-            files = {entry: rendered, **{g: ROOT / g for g in GUIDES}}
-            files.update({f"skills/{s}": stage / "skills" / s for s in skills})
+            if use_links:
+                files = {entry: ROOT / "AGENTS.md"}
+                files.update({f"skills/{s}": path for s, path in skills.items()})
+            else:
+                rendered = stage / entry
+                rendered.write_text((ROOT / "vps.md").read_text().rstrip() + "\n\n"
+                                    + (ROOT / "AGENTS.md").read_text().replace("~/.agents/", f"~/{agent}/"))
+                files = {entry: rendered, **{g: ROOT / g for g in GUIDES}}
+                files.update({f"skills/{s}": stage / "skills" / s for s in skills})
             files.update({f"skills/{s}": None for s in previous - skills.keys()})
             for rel, source in files.items():
                 target = home / agent / rel
                 exists = os.path.lexists(target)
-                if (source is None and not exists) or (source and same(source, target)):
+                if source is None and not exists:
+                    continue
+                if source and use_links and target.is_symlink() and target.resolve() == source:
+                    continue
+                if source and not use_links and same(source, target):
                     continue
                 replacement = stage / "replacement"
                 if source:
-                    if source.is_dir():
+                    if use_links:
+                        replacement.symlink_to(os.path.relpath(source, target.parent))
+                    elif source.is_dir():
                         shutil.copytree(source, replacement)
                     else:
                         shutil.copy2(source, replacement)
