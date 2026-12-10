@@ -88,8 +88,10 @@ def check_command(command):
             continue
         subcommand, *args = args
         flags = [a for a in args if a.startswith("-")]
+        # push goes through on the Linux VPS, where the agent asks first in the conversation (vps.md); what destroys
+        # work stays blocked everywhere
         dangerous = (
-            subcommand == "push"
+            subcommand == "push" and sys.platform != "linux"
             or subcommand == "reset" and "--hard" in args
             or subcommand == "clean" and any(a == "--force" or a.startswith("-") and not a.startswith("--") and "f" in a for a in flags)
             or subcommand == "branch" and (any("D" in a for a in flags if not a.startswith("--")) or "--delete" in args and "--force" in args)

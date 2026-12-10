@@ -102,9 +102,19 @@ class BashPolicyTests(unittest.TestCase):
                 ("echo hello", "git push"),
             ):
                 with self.subTest(agent=agent, command=command, rewritten=rewritten):
-                    status, stdout, stderr = self.invoke(command, agent, rewritten)
+                    with patch.object(sys, "platform", "darwin"):
+                        status, stdout, stderr = self.invoke(command, agent, rewritten)
                     self.assertEqual((status, stdout), (2, ""))
                     self.assertIn("disabled by your hook policy", stderr)
+
+    def test_linux_vps_allows_push_but_not_destruction(self):
+        for agent in ("claude", "codex"):
+            with self.subTest(agent=agent), patch.object(sys, "platform", "linux"):
+                self.assertEqual(self.invoke("git push", agent)[0], 0)
+                self.assertEqual(self.invoke("git push origin main", agent)[0], 0)
+                status, _, stderr = self.invoke("git reset --hard", agent)
+                self.assertEqual(status, 2)
+                self.assertIn("disabled by your hook policy", stderr)
 
     def test_existing_wrapper_modes(self):
         status, stdout, stderr = self.invoke("npm test", mode="npm")
