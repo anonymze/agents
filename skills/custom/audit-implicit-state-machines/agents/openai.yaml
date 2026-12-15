@@ -1,0 +1,3 @@
+interface:
+  display_name: "Audit Implicit State Machines"
+  short_description: "Find implicit states and unsafe transitions in app flows"

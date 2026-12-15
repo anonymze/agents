@@ -1,0 +1,3 @@
+interface:
+  display_name: "Remove UI Slop"
+  short_description: "Cut redundant copy and visual clutter from a screen"

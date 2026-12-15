@@ -17,7 +17,7 @@ Use these defaults unless the project specifies a different method for the same 
 - Before changing code, read `~/.agents/CODE_STANDARDS.md`.
 - When designing or reviewing UI, read `~/.agents/UI_PATTERNS.md`.
 - When testing or verifying a change, read `~/.agents/VERIFICATION.md`.
-- When working on access control, secrets or cryptography, read `~/.agents/SECURITY.md`.
+- When working on access control, secrets, env files or cryptography, read `~/.agents/SECURITY.md`.
 
 ## Git
 

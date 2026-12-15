@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Update global skills while preserving their local categories and agent links."""
+
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+ROOT = Path(__file__).resolve().parent
+SKILLS = ROOT / "skills"
+LOCK = ROOT / ".skill-lock.json"
+
+
+def update(preview):
+    original = LOCK.read_bytes()
+    lock = json.loads(original)
+    entries = lock["skills"]
+    paths = {}
+    for file in SKILLS.glob("*/*/SKILL.md"):
+        directory = file.parent
+        name = directory.name
+        if directory.parent.name == "custom":
+            continue
+        if name in paths or os.path.lexists(SKILLS / name):
+            sys.exit(f"Duplicate skill: {name}")
+        if directory.resolve() != directory or name not in entries:
+            sys.exit(f"Unexpected skill directory: {directory}")
+        paths[name] = directory
+
+    active = {}
+    for name, entry in entries.items():
+        if name not in paths:
+            sys.exit(f"Missing categorized skill: {name}")
+        if re.fullmatch(r"[a-fA-F0-9]{40}", entry.get("ref", "")):
+            print(f"Pinned: {name}", flush=True)
+        else:
+            active[name] = entry
+
+    # The CLI expects a flat global install. Give it disposable copies and its own lock.
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix=".update-") as temp:
+        stage = Path(temp)
+        staged_lock = stage / "skills" / LOCK.name
+        staged_lock.parent.mkdir()
+        staged_lock.write_text(json.dumps({**lock, "skills": active}))
+        copies = {}
+        try:
+            for name in active:
+                flat = SKILLS / name
+                flat.mkdir()
+                copies[name] = flat
+                shutil.copytree(paths[name], flat, dirs_exist_ok=True, symlinks=True)
+            subprocess.run("npx -y skills update -g -y".split(), cwd=ROOT, check=True,
+                           env={**os.environ, "XDG_STATE_HOME": temp})
+            updated = json.loads(staged_lock.read_text())["skills"]
+            if updated.keys() != active.keys() or LOCK.read_bytes() != original:
+                sys.exit("Skill inventory changed during update. No updates applied.")
+            changed = [name for name in active if active[name] != updated[name]]
+            for name in changed:
+                file = copies[name] / "SKILL.md"
+                if not file.is_file() or file.resolve() != file or not file.stat().st_size:
+                    sys.exit(f"Invalid update for {name}")
+            print(f"{len(changed)} updates for {len(active)} skills.")
+            if preview or not changed:
+                return
+
+            backup = Path(tempfile.mkdtemp(dir=Path.home() / ".local/state/agents-sync",
+                                           prefix="previous-skills-"))
+            print(f"Previous versions: {backup}", flush=True)
+            shutil.copy2(LOCK, backup / LOCK.name)
+            moved = []
+            try:
+                for name in changed:
+                    paths[name].rename(backup / name)
+                    moved.append(name)
+                    copies[name].rename(paths[name])
+                    entries[name] = updated[name]
+                staged_lock.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n")
+                staged_lock.replace(LOCK)
+            except BaseException:
+                for name in reversed(moved):
+                    if paths[name].exists():
+                        paths[name].rename(copies[name])
+                    (backup / name).rename(paths[name])
+                raise
+        finally:
+            for flat in copies.values():
+                if flat.is_symlink():
+                    flat.unlink()
+                elif flat.exists():
+                    shutil.rmtree(flat)
+
+
+if __name__ == "__main__":
+    if ROOT != Path.home() / ".agents" or sys.argv[1:] not in ([], ["--preview"]):
+        sys.exit("Usage: ~/.agents/update-skills [--preview]")
+    state = Path.home() / ".local/state/agents-sync"
+    state.mkdir(parents=True, exist_ok=True)
+    with (state / "lock").open("a") as mutex:
+        fcntl.flock(mutex, fcntl.LOCK_EX)
+        update("--preview" in sys.argv)

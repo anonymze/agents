@@ -1,0 +1,3 @@
+interface:
+  display_name: "Crackhead Boost"
+  short_description: "Profile real workloads to find major runtime speedups"

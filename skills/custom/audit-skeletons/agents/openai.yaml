@@ -1,0 +1,3 @@
+interface:
+  display_name: "Audit Skeletons"
+  short_description: "Match loading skeletons to real UI sizes with Playwright"

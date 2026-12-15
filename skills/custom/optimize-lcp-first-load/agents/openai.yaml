@@ -1,0 +1,3 @@
+interface:
+  display_name: "Optimize LCP and First Load"
+  short_description: "Reduce initial JavaScript and measure LCP by route"
