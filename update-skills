@@ -65,6 +65,12 @@ def update(preview):
                 file = copies[name] / "SKILL.md"
                 if not file.is_file() or file.resolve() != file or not file.stat().st_size:
                     sys.exit(f"Invalid update for {name}")
+                if name == "review-animations":
+                    # Keep step 4 of polish-ui callable from Claude Code after upstream updates.
+                    header, end, body = file.read_bytes().partition(b"\n---")
+                    enabled = re.sub(rb"(?m)\r?\ndisable-model-invocation:[ \t]*true[ \t]*(?=\r?$)", b"", header)
+                    if end and enabled != header:
+                        file.write_bytes(enabled + end + body)
             print(f"{len(changed)} updates for {len(active)} skills.")
             if preview or not changed:
                 return
