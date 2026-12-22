@@ -357,6 +357,16 @@
       "skillFolderHash": "3791eb2be45d61b865244bba0991d4a0275ed9ce",
       "installedAt": "2026-12-15T09:48:19.126Z",
       "updatedAt": "2026-12-15T09:48:19.126Z"
+    },
+    "ui-research": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "skillPath": "skills/ui-research/SKILL.md",
+      "skillFolderHash": "5075f4e42a3326773d7c147ac0fb5092351c7f80",
+      "installedAt": "2026-12-17T19:06:37.107Z",
+      "updatedAt": "2026-12-17T19:06:37.107Z"
     }
   },
   "dismissed": {

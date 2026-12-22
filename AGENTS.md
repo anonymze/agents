@@ -9,6 +9,7 @@
 - When explaining a procedure the user must follow, give one step at a time and wait for confirmation.
 - Stop and ask only for: destructive or irreversible operations, external side effects, scope changes, dependency changes.
 - Touch only what the task requires. If you find an adjacent problem, report it instead of fixing it silently.
+- When a step needs a website or a signed-in console, do it yourself in the user's Dia browser: read `~/.agents/DIA.md`.
 
 ## Project work
 
