@@ -22,12 +22,10 @@ MAC_LINKS = {
         "hooks/bash-policy.py": "hooks/shared/bash-policy.py",
         "hooks/tsc-check.py": "hooks/shared/tsc-check.py",
         "hooks/tsc-check.sh": "hooks/shared/tsc-check.sh",
-        "hooks/herdr-agent-state.sh": "hooks/claude/herdr-agent-state.sh",
     },
     ".codex": {
         "hooks": "hooks",
         "hooks.json": "configs/codex/hooks.json",
-        "herdr-agent-state.sh": "hooks/codex/herdr-agent-state.sh",
         "keybindings.json": "configs/codex/keybindings.json",
     },
 }

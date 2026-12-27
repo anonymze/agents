@@ -46,18 +46,6 @@
           }
         ]
       }
-    ],
-    "SessionStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.agents/hooks/claude/herdr-agent-state.sh\" session",
-            "timeout": 10
-          }
-        ]
-      }
     ]
   },
   "statusLine": {
