@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Link the tracked configuration on macOS; pull it and install physical copies on the Linux VPS."""
+"""Link the tracked configuration on macOS and seed what cannot be linked; pull it and install physical copies on the Linux VPS."""
 
 import fcntl
 import json
@@ -13,6 +13,24 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 GUIDES = ("CODE_STANDARDS.md", "EFFECT.md", "SECURITY.md", "UI_PATTERNS.md", "VERIFICATION.md")
+MAC_LINKS = {
+    ".claude": {
+        "settings.json": "configs/claude/settings.json",
+        "claude-powerline.json": "configs/claude/claude-powerline.json",
+        "agents/readme-documentation-expert.md": "configs/claude/agents/readme-documentation-expert.md",
+        "hooks/ascii-check.py": "hooks/shared/ascii-check.py",
+        "hooks/bash-policy.py": "hooks/shared/bash-policy.py",
+        "hooks/tsc-check.py": "hooks/shared/tsc-check.py",
+        "hooks/tsc-check.sh": "hooks/shared/tsc-check.sh",
+        "hooks/herdr-agent-state.sh": "hooks/claude/herdr-agent-state.sh",
+    },
+    ".codex": {
+        "hooks": "hooks",
+        "hooks.json": "configs/codex/hooks.json",
+        "herdr-agent-state.sh": "hooks/codex/herdr-agent-state.sh",
+        "keybindings.json": "configs/codex/keybindings.json",
+    },
+}
 
 
 def same(source, target):
@@ -35,6 +53,30 @@ def pull():
     if subprocess.check_output([*git, "rev-parse", "HEAD"]) != before:
         # The pull may have changed this script.
         os.execv(sys.executable, [sys.executable, __file__])
+
+
+def seed(home, stage):
+    """Fill in the two files that the apps rewrite with machine state, so they cannot be links."""
+    codex = home / ".codex/config.toml"
+    if codex.exists():
+        print("Kept the existing ~/.codex/config.toml.")
+    else:
+        shutil.copyfile(ROOT / "configs/codex/config.toml", codex)
+        codex.chmod(0o600)
+        print("Created ~/.codex/config.toml.")
+
+    claude = home / ".claude.json"
+    current = json.loads(claude.read_text()) if claude.exists() else {}
+    servers = current.setdefault("mcpServers", {})
+    wanted = json.loads((ROOT / "configs/claude/claude.json").read_text())["mcpServers"]
+    missing = {name: server for name, server in wanted.items() if name not in servers}
+    if missing:
+        servers.update(missing)
+        pending = stage / "claude.json"
+        pending.write_text(json.dumps(current, indent=2, ensure_ascii=False) + "\n")
+        pending.chmod(0o600)
+        pending.replace(claude)
+        print(f"Added Claude MCP servers: {', '.join(missing)}.")
 
 
 def install():
@@ -87,6 +129,7 @@ def install():
             if use_links:
                 files = {entry: ROOT / "AGENTS.md"}
                 files.update({f"skills/{s}": path for s, path in skills.items()})
+                files.update({rel: ROOT / source for rel, source in MAC_LINKS[agent].items()})
             else:
                 rendered = stage / entry
                 rendered.write_text((ROOT / "vps.md").read_text().rstrip() + "\n\n"
@@ -103,6 +146,7 @@ def install():
                     continue
                 if source and not use_links and same(source, target):
                     continue
+                target.parent.mkdir(parents=True, exist_ok=True)
                 replacement = stage / "replacement"
                 if source:
                     if use_links:
@@ -130,6 +174,8 @@ def install():
         pending.write_text(json.dumps(sorted(skills)) + "\n")
         if not same(pending, manifest):
             pending.replace(manifest)
+        if use_links:
+            seed(home, stage)
     print(f"{len(skills)} skills per agent, {changed} entries changed.")
     if backup:
         print(f"Previous entries saved in {backup}")

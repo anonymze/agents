@@ -4,7 +4,7 @@
       {
         "hooks": [
           {
-            "command": "bash \"$HOME/.agents/hooks/codex/herdr-agent-state.sh\" session",
+            "command": "bash \"$HOME/.codex/herdr-agent-state.sh\" session",
             "timeout": 10,
             "type": "command"
           }
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$HOME/.agents/hooks/shared/ascii-check.py\"",
+            "command": "python3 \"$HOME/.codex/hooks/shared/ascii-check.py\"",
             "timeout": 10
           }
         ]
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$HOME/.agents/hooks/shared/bash-policy.py\" --agent codex",
+            "command": "python3 \"$HOME/.codex/hooks/shared/bash-policy.py\" --agent codex",
             "timeout": 10
           }
         ]
@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$HOME/.agents/hooks/shared/tsc-check.py\"",
+            "command": "python3 \"$HOME/.codex/hooks/shared/tsc-check.py\"",
             "timeout": 120
           }
         ]

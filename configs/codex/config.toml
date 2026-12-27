@@ -1,4 +1,4 @@
-model = "gpt-6-astra"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "xhigh"
 plan_mode_reasoning_effort = "xhigh"
 approval_policy = "on-request"
@@ -6,15 +6,11 @@ default_permissions = "workspace-safe"
 personality = "pragmatic"
 model_verbosity = "low"
 
-[permissions]
-
 [permissions.workspace-safe]
 extends = ":workspace"
 
 [permissions.workspace-safe.filesystem]
 glob_scan_max_depth = 6
-
-[plugins]
 
 [plugins."documents@openai-primary-runtime"]
 enabled = true
@@ -37,9 +33,6 @@ enabled = true
 [plugins."visualize@openai-bundled"]
 enabled = true
 
-[plugins."sites@openai-bundled"]
-enabled = true
-
 [plugins."browser@openai-bundled"]
 enabled = true
 
@@ -52,47 +45,135 @@ enabled = true
 [plugins."computer-use@openai-bundled"]
 enabled = true
 
+[plugins."chrome@openai-bundled"]
+enabled = true
+
+[plugins."plan@openai-bundled"]
+enabled = true
+
 [features]
 hooks = true
 js_repl = false
 
-[mcp_servers]
-
 [mcp_servers.argent]
 command = "argent"
-args = ["mcp"]
-default_tools_approval_mode = "auto"
-
-[mcp_servers.argent.tools]
+args = [ "mcp" ]
 
 [mcp_servers.argent.tools.list-devices]
 approval_mode = "approve"
 
-[mcp_servers.argent.tools.gather-workspace-data]
+[mcp_servers.argent.tools.boot-device]
 approval_mode = "approve"
 
-[mcp_servers.argent.tools.chromium-cookies]
+[mcp_servers.argent.tools.launch-app]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.restart-app]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.terminate-app]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.reinstall-app]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.settings-permissions]
 approval_mode = "approve"
 
 [mcp_servers.argent.tools.open-url]
 approval_mode = "approve"
 
-[mcp_servers.argent.tools.await-ui-element]
-approval_mode = "approve"
-
 [mcp_servers.argent.tools.screenshot]
 approval_mode = "approve"
 
-[mcp_servers.argent.tools.describe]
+[mcp_servers.argent.tools.screenshot-diff]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.screen-recording-start]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.screen-recording-stop]
 approval_mode = "approve"
 
 [mcp_servers.argent.tools.gesture-tap]
 approval_mode = "approve"
 
-[mcp_servers.argent.tools.keyboard]
+[mcp_servers.argent.tools.chromium-tabs]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.chromium-cookies]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.chromium-storage]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.gesture-swipe]
 approval_mode = "approve"
 
 [mcp_servers.argent.tools.gesture-scroll]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.gesture-drag]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.gesture-custom]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.gesture-pinch]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.gesture-rotate]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.button]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.keyboard]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.paste]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.file-panel]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.menu-bar]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.rotate]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.shake]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.fold]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.tv-remote]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.run-sequence]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.debugger-connect]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.debugger-status]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.debugger-evaluate]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.debugger-reload-metro]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.debugger-component-tree]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.debugger-inspect-element]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.debugger-log-registry]
 approval_mode = "approve"
 
 [mcp_servers.argent.tools.view-network-logs]
@@ -101,25 +182,170 @@ approval_mode = "approve"
 [mcp_servers.argent.tools.view-network-request-details]
 approval_mode = "approve"
 
+[mcp_servers.argent.tools.describe]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.ui-tree]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.foreground-app]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.fill]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.await-ui-element]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.await-screen-idle]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.react-profiler-start]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.react-profiler-stop]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.react-profiler-status]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.react-profiler-analyze]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.react-profiler-component-source]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.react-profiler-cpu-summary]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.react-profiler-renders]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.react-profiler-fiber-tree]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.native-profiler-start]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.native-profiler-stop]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.native-profiler-analyze]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.profiler-cpu-query]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.profiler-commit-query]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.profiler-stack-query]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.profiler-combined-report]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.profiler-load]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.gather-workspace-data]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.native-devtools-status]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.native-network-logs]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.native-find-views]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.native-full-hierarchy]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.native-describe-screen]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.native-view-at-point]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.native-user-interactable-view-at-point]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.stop-simulator-server]
+approval_mode = "approve"
+
 [mcp_servers.argent.tools.stop-all-simulator-servers]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.stop-metro]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.e2e-start-recording]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.e2e-add-step]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.e2e-add-echo]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.e2e-add-script]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.e2e-finish-recording]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.e2e-read-prerequisite]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.e2e-execute]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.update-argent]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.dismiss-update]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.propose_variant]
+approval_mode = "approve"
+
+[mcp_servers.argent.tools.await_user_selection]
 approval_mode = "approve"
 
 [mcp_servers.playwright]
 command = "npx"
-args = ["-y", "@playwright/mcp@latest", "--isolated"]
+args = [ "-y", "@playwright/mcp@latest", "--isolated" ]
 default_tools_approval_mode = "auto"
 
+[mcp_servers.playwright.tools.browser_run_code_unsafe]
+approval_mode = "approve"
+
+[mcp_servers.playwright.tools.browser_close]
+approval_mode = "approve"
+
+[mcp_servers.playwright.tools.browser_navigate]
+approval_mode = "approve"
+
+[mcp_servers.playwright.tools.browser_click]
+approval_mode = "approve"
+
+[mcp_servers.figma-console]
+command = "npx"
+args = [ "-y", "figma-console-mcp@1.40.7" ]
+
 [desktop]
-conversationDetailMode = "STEPS_PROSE"
+conversationDetailMode = "STEPS_COMMANDS"
 localeOverride = "en-US"
 preventSleepWhileRunning = true
 keepRemoteControlAwakeWhilePluggedIn = true
-followUpQueueMode = "queue"
 dock-icon-preference = "codex-system"
 
 [tui]
-status_line = ["model-with-reasoning", "current-dir", "five-hour-limit", "context-used", "used-tokens"]
+status_line = [ "model-with-reasoning", "current-dir", "five-hour-limit", "context-used", "used-tokens" ]
 status_line_use_colors = true
+resume_cwd = "current"
 
 [notice]
 hide_rate_limit_model_nudge = true
