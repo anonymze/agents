@@ -286,27 +286,35 @@ class BashPolicyTests(unittest.TestCase):
             "git push --mirror", "git push --prune origin",
         ))
 
-    def test_remote_deletion_requires_merged_tracking_branch(self):
+    def test_remote_deletion_requires_known_branch_other_than_main_and_preprod(self):
         root = self.repo()
         self.git(root, "update-ref", "refs/remotes/origin/done", "HEAD")
         self.git(root, "update-ref", "refs/remotes/origin/other", "HEAD")
         self.git(root, "commit", "-qm", "merged", "--allow-empty")
         self.git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
+        self.git(root, "update-ref", "refs/remotes/origin/preprod", "HEAD")
         self.git(root, "commit", "-qm", "pending", "--allow-empty")
         self.git(root, "update-ref", "refs/remotes/origin/wip", "HEAD")
         self.assert_policy(
             cwd=root,
             allowed=("git push --delete origin done", "git push origin :done",
                      "git push --delete done", "git push origin :refs/heads/done",
-                     "git push origin --delete done other", "git push origin :done :other"),
-            blocked=("git push --delete origin wip", "git push origin :wip",
-                     "git push origin -d done wip", "git push origin :missing",
-                     "git push origin :main", "git push other :done", "git push origin :refs/tags/done"),
+                     "git push origin --delete done other", "git push origin :done :other",
+                     "git push --delete origin wip", "git push origin :wip",
+                     "git push origin -d done wip"),
+            blocked=("git push origin :missing", "git push origin -d done missing",
+                     "git push origin :main", "git push origin --delete main",
+                     "git push origin :refs/heads/main", "git push origin :heads/main",
+                     "git push origin :preprod", "git push origin --delete preprod",
+                     "git push --delete preprod", "git push origin :refs/heads/preprod",
+                     "git push origin :heads/preprod", "git push origin -d done preprod",
+                     'git push origin ":$branch"',
+                     "git push other :done", "git push origin :refs/tags/done"),
         )
         self.assert_policy(
             cwd=self.repo(),
-            allowed=(f'git -C "{root}" push origin -d done',),
-            blocked=("git push origin -d done", f'git -C "{root}" push origin :done :wip'),
+            allowed=(f'git -C "{root}" push origin -d done', f'git -C "{root}" push origin :done :wip'),
+            blocked=("git push origin -d done",),
         )
 
     def test_git_blocked_before_and_after_rewrite(self):

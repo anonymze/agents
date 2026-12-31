@@ -208,7 +208,7 @@ def dangerous_push(cwd, options, operands):
             return True
         destination = ref.rsplit(":", 1)[-1].removeprefix("refs/heads/")
         if delete or (ref.startswith(":") and ref != ":"):
-            if remote != "origin" or destination in {"main", "HEAD"} or destination.startswith("refs/"):
+            if remote != "origin" or destination in {"main", "preprod", "HEAD"} or destination.startswith("refs/"):
                 return True
             deletions.add("refs/remotes/origin/" + destination)
         if lease:
@@ -217,9 +217,9 @@ def dangerous_push(cwd, options, operands):
             if destination in {"", "main", "heads/main", "@"} or any(c in destination for c in "*$`?"):
                 return True
     if deletions:
-        merged = read_git(cwd, "for-each-ref", "--format=%(refname)",
-                          "--merged=refs/remotes/origin/main", "refs/remotes/origin/")
-        return not deletions.issubset(merged.splitlines())
+        # toute branche distante connue se supprime, fusionnee ou non, sauf main et preprod
+        known = read_git(cwd, "for-each-ref", "--format=%(refname)", "refs/remotes/origin/")
+        return not deletions.issubset(known.splitlines())
     return False
 
 

@@ -9,7 +9,7 @@
 - When explaining a procedure the user must follow, give one step at a time and wait for confirmation.
 - Stop and ask only for: destructive or irreversible operations, external side effects, scope changes, dependency changes.
 - Touch only what the task requires. If you find an adjacent problem, report it instead of fixing it silently.
-- When a step needs a website or a signed-in console, do it yourself in the user's Dia browser: read `~/.agents/DIA.md`.
+- When a step needs a website or a signed-in console, do it yourself in T3 Code's preview browser (`preview_*` tools), in a tab of your own. When a page asks for a login, a 2FA code, a captcha or a passkey, show me the tab and wait: I sign in myself.
 
 ## Project work
 
