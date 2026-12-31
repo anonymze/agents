@@ -367,6 +367,36 @@
       "skillFolderHash": "5075f4e42a3326773d7c147ac0fb5092351c7f80",
       "installedAt": "2026-12-17T19:06:37.107Z",
       "updatedAt": "2026-12-17T19:06:37.107Z"
+    },
+    "argent-create-e2e": {
+      "commit": "60db3af376712c9019b83d88a38b0fac63290ebb",
+      "installedAt": "2026-12-31T10:55:10.543Z",
+      "skillFolderHash": "6a4600c6b9ee52a95effc784f998be69d5f655b4",
+      "skillPath": "packages/skills/skills/argent-create-e2e/SKILL.md",
+      "source": "software-mansion/argent",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/software-mansion/argent.git",
+      "updatedAt": "2026-12-31T10:55:10.543Z"
+    },
+    "argent-profiler": {
+      "commit": "60db3af376712c9019b83d88a38b0fac63290ebb",
+      "installedAt": "2026-12-31T10:55:10.543Z",
+      "skillFolderHash": "19d041f4c2cce2050d98d7458ce8a5aeaf7f1fe3",
+      "skillPath": "packages/skills/skills/argent-profiler/SKILL.md",
+      "source": "software-mansion/argent",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/software-mansion/argent.git",
+      "updatedAt": "2026-12-31T10:55:10.543Z"
+    },
+    "argent-ui-testing": {
+      "commit": "60db3af376712c9019b83d88a38b0fac63290ebb",
+      "installedAt": "2026-12-31T10:55:10.543Z",
+      "skillFolderHash": "97d7f1658015d30efaa5cfaac003d49efe2a10a0",
+      "skillPath": "packages/skills/skills/argent-ui-testing/SKILL.md",
+      "source": "software-mansion/argent",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/software-mansion/argent.git",
+      "updatedAt": "2026-12-31T10:55:10.543Z"
     }
   },
   "dismissed": {
